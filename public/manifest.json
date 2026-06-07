@@ -1,0 +1,55 @@
+{
+  "id": "ng.ledgermind.app",
+  "name": "LEDGER MIND",
+  "short_name": "Ledger Mind",
+  "description": "AI-powered accounting education and compliance platform built for West Africa and beyond.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000d21",
+  "theme_color": "#009B54",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "categories": ["education", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "LEDGER MIND - Professional Accounting Dashboard"
+    },
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "LEDGER MIND - AI Mobile Accounting Tutor"
+    }
+  ]
+}

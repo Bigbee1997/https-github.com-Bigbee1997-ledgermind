@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "UserProfile",
+      "description": "Represents the student or professional accounts, tracking standard usage limits and configurations.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Display name of the user." },
+        "email": { "type": "string", "format": "email", "description": "Email address of the user." },
+        "role": { "type": "string", "enum": ["Student", "ICAN Candidate", "ACCA Candidate", "CPA Candidate", "Lecturer", "Professional Auditor"], "description": "Role of the user inaccounting profession." },
+        "subscription": { "type": "string", "enum": ["Student Plan", "Professional Tier", "Enterprise Ledger"], "description": "Access license tier of the account." },
+        "dailyLimitUsed": { "type": "integer", "description": "Amount of AI ledger solving queries triggered today." },
+        "dailyLimitMax": { "type": "integer", "description": "Maximum allowed queries in a 24-hour cycle." }
+      },
+      "required": ["name", "email", "role", "subscription", "dailyLimitUsed", "dailyLimitMax"]
+    },
+    "solvedProblem": {
+      "title": "SolvedProblem",
+      "description": "Historical audit problem solved step-by-step using Ledger Mind Gemini AI models.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The custom identifier prefix for this problem." },
+        "question": { "type": "string", "description": "Full text scenario prompt of the accounting query." },
+        "summary": { "type": "string", "description": "Short high-level summary of the issue." },
+        "analysis": { "type": "string", "description": "Detailed standard analysis narrative." },
+        "conclusions": { "type": "string", "description": "Final conclusive statement." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      },
+      "required": ["question", "summary", "analysis", "conclusions", "createdAt"]
+    },
+    "trialBalanceAccount": {
+      "title": "TrialBalanceAccount",
+      "description": "A single ledger balance item representing a standard list element inside a trial balance.",
+      "type": "object",
+      "properties": {
+        "accountName": { "type": "string", "description": "Name of the ledger account, e.g., trade receivables." },
+        "debit": { "type": "number", "description": "Debit value." },
+        "credit": { "type": "number", "description": "Credit value." }
+      },
+      "required": ["accountName", "debit", "credit"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "Stores core registered user information."
+    },
+    "/users/{userId}/solved_problems/{problemId}": {
+      "schema": "solvedProblem",
+      "description": "Stores user historic accounting scenarios solved via Gemini RAG."
+    },
+    "/users/{userId}/trial_balances/{trialBalanceId}": {
+      "schema": "trialBalanceAccount",
+      "description": "Stores user custom trial balance sheets for presentation in statements."
+    }
+  }
+}

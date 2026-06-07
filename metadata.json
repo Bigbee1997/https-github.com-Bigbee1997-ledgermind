@@ -1,0 +1,6 @@
+{
+  "name": "LEDGER MIND",
+  "description": "An AI-powered accounting helper that solves problems, teaches concepts, references national and international standards, and generates professional financial statements with printable reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net: Default Deny-All catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Relational Primitive Definitions & Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 3. Validation Blueprints & Type Enforcements
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'subscription', 'dailyLimitUsed', 'dailyLimitMax'])
+        && data.keys().size() == 6
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 128
+        && data.email is string && data.email.size() <= 256
+        && data.role is string && data.role.size() <= 64
+        && data.subscription is string && data.subscription.size() <= 64
+        && data.dailyLimitUsed is int
+        && data.dailyLimitMax is int;
+    }
+
+    function isValidSolvedProblem(data) {
+      return data.keys().hasAll(['id', 'question', 'summary', 'analysis', 'conclusions', 'createdAt'])
+        && data.keys().size() <= 12
+        && data.id is string && data.id.size() <= 128
+        && data.question is string && data.question.size() <= 500000
+        && data.summary is string && data.summary.size() <= 50000
+        && data.analysis is string && data.analysis.size() <= 200000
+        && data.conclusions is string && data.conclusions.size() <= 50000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTrialBalanceAccount(data) {
+      return data.keys().hasAll(['accountName', 'debit', 'credit'])
+        && data.keys().size() == 3
+        && data.accountName is string && data.accountName.size() >= 1 && data.accountName.size() <= 128
+        && (data.debit is number || data.debit == null)
+        && (data.credit is number || data.credit == null);
+    }
+
+    // 4. Secure Match Patterns
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      
+      // Tier 1 User profile updates: only Allow limited status and fields mutations
+      allow update: if isOwner(userId) && isValidUserProfile(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'dailyLimitUsed', 'subscription', 'dailyLimitMax'])
+      );
+      allow delete: if false; // user records are preserved
+
+      // Sub-collection: Historic Solved Problems
+      match /solved_problems/{problemId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(problemId) && isValidSolvedProblem(incoming()) && incoming().createdAt == request.time;
+        allow update: if false; // audit solutions are historical artifacts and remain immutable
+        allow delete: if isOwner(userId);
+      }
+
+      // Sub-collection: Live Trial Balance Sheet Items
+      match /trial_balances/{trialBalanceId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(trialBalanceId) && isValidTrialBalanceAccount(incoming());
+        allow update: if isOwner(userId) && isValidId(trialBalanceId) && isValidTrialBalanceAccount(incoming());
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
